@@ -1,0 +1,46 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: eventos-tickets-secure
+  datasource:
+    # Metadatos de tickets (H2 en archivo). En Docker se monta /app/data como volumen.
+    url: jdbc:h2:file:${DB_PATH:./data/ticketsdb}
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+
+app:
+  security:
+    # Validación de tokens JWT emitidos por Azure AD (IDaaS).
+    # issuer: quién emite el token (las claves públicas se descubren desde ahí); jwk-set-uri es opcional.
+    # audience: para quién es el token (Application (client) ID de la app registrada en Azure).
+    jwk-set-uri: ${JWT_JWK_SET_URI:}
+    issuer: ${JWT_ISSUER:}
+    audience: ${JWT_AUDIENCE:}
+    # Claims del token que se interpretan como roles (separados por coma). Ej.: roles (App roles de Entra ID)
+    # o extension_consultaRole (atributo personalizado de Azure AD B2C).
+    # false (por defecto): cualquier token válido accede. true: autorización por rol (gestor / consulta).
+    roles-enabled: ${JWT_ROLES_ENABLED:false}
+    role-claims: ${JWT_ROLE_CLAIMS:roles,extension_consultaRole}
+  storage:
+    # Carpeta donde se monta el EFS dentro del contenedor (-v /mnt/efs:/app/efs)
+    efs-path: ${EFS_PATH:./efs}
+  s3:
+    bucket: ${S3_BUCKET:}
+    region: ${AWS_REGION:us-east-1}
+    # true = cada ticket generado se sube automáticamente a S3
+    auto-upload: ${S3_AUTO_UPLOAD:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
