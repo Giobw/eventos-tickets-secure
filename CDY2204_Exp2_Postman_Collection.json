@@ -54,7 +54,19 @@
           }
         ],
         "url": {
-          "raw": "https://login.microsoftonline.com/{{tenantId}}/oauth2/v2.0/token"
+          "raw": "https://login.microsoftonline.com/{{tenantId}}/oauth2/v2.0/token",
+          "host": [
+            "login",
+            "microsoftonline",
+            "com"
+          ],
+          "path": [
+            "{{tenantId}}",
+            "oauth2",
+            "v2.0",
+            "token"
+          ],
+          "protocol": "https"
         },
         "description": "Solo para entornos con app registration en Entra ID. Con Azure AD B2C o flujo de usuario, obtener el token por el flujo de login y pegarlo en la variable token.",
         "body": {
@@ -103,7 +115,14 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/api/tickets"
+          "raw": "{{baseUrl}}/api/tickets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "tickets"
+          ]
         },
         "description": "Demuestra que el API Gateway rechaza llamadas sin JWT.",
         "auth": {
@@ -133,7 +152,14 @@
           }
         ],
         "url": {
-          "raw": "{{baseUrl}}/api/tickets"
+          "raw": "{{baseUrl}}/api/tickets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "tickets"
+          ]
         },
         "description": "",
         "auth": {
