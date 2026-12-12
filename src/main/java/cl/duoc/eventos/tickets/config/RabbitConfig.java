@@ -8,7 +8,10 @@ import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -42,6 +45,23 @@ public class RabbitConfig {
     @Bean
     public RabbitAdmin rabbitAdmin(ConnectionFactory connectionFactory) {
         return new RabbitAdmin(connectionFactory);
+    }
+
+    /**
+     * Abre una conexión al arrancar para que RabbitAdmin declare las colas y exchanges de inmediato.
+     * Si RabbitMQ no está disponible, la app arranca igual y las declara cuando logre conectarse.
+     */
+    @Bean
+    public ApplicationRunner declararColasAlArrancar(ConnectionFactory connectionFactory) {
+        Logger log = LoggerFactory.getLogger(RabbitConfig.class);
+        return args -> {
+            try {
+                connectionFactory.createConnection().close();
+                log.info("Colas {} y {} declaradas en RabbitMQ", QUEUE_1, QUEUE_2);
+            } catch (Exception e) {
+                log.warn("RabbitMQ no disponible al arrancar; las colas se declararán al conectar: {}", e.getMessage());
+            }
+        };
     }
 
     @Bean
