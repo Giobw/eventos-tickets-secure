@@ -6,6 +6,8 @@ import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
+import org.springframework.amqp.rabbit.connection.ConnectionFactory;
+import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.context.annotation.Bean;
@@ -32,6 +34,15 @@ public class RabbitConfig {
     public static final String DLX = "tickets.dlx";
     public static final String QUEUE_2 = "tickets.cola2.errores";
     public static final String ROUTING_KEY_2 = "tickets.error";
+
+    /**
+     * Declara las colas y exchanges al conectar. Se define explícitamente (con tipo RabbitAdmin) porque la
+     * autoconfiguración de Spring Boot lo expone solo como AmqpAdmin y no se puede inyectar como RabbitAdmin.
+     */
+    @Bean
+    public RabbitAdmin rabbitAdmin(ConnectionFactory connectionFactory) {
+        return new RabbitAdmin(connectionFactory);
+    }
 
     @Bean
     public DirectExchange ticketsExchange() {
