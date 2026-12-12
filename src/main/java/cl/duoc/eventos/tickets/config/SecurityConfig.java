@@ -35,22 +35,21 @@ import java.util.Set;
  * Seguridad del backend: servidor de recursos OAuth2 que exige un token JWT válido (emitido por Azure AD)
  * en todas las llamadas a /api/**. Solo /actuator/health es público (lo usa el pipeline).
  *
- * Por defecto, cualquier token válido (firma, vigencia, emisor y audiencia correctos) da acceso.
- * Opcionalmente (JWT_ROLES_ENABLED=true) se activa la autorización por roles tomados de un claim del token:
- *  - GESTOR   : acceso completo.
- *  - CONSULTA : solo lectura (GET).
+ * Además de validar el token (firma, vigencia, emisor y audiencia), se autoriza por rol. Los roles son App roles
+ * de Azure AD y llegan en el claim "roles" del token:
+ *  - DESCARGA : solo puede usar los endpoints de descarga de tickets.
+ *  - GESTOR   : puede usar el resto de los endpoints.
  */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     public static final String ROLE_GESTOR = "GESTOR";
-    public static final String ROLE_CONSULTA = "CONSULTA";
+    public static final String ROLE_DESCARGA = "DESCARGA";
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
-                                                   JwtAuthenticationConverter jwtAuthenticationConverter,
-                                                   @Value("${app.security.roles-enabled:false}") boolean rolesEnabled)
+                                                   JwtAuthenticationConverter jwtAuthenticationConverter)
             throws Exception {
         http
                 .csrf(csrf -> csrf.disable()) // API sin sesión ni cookies: autenticación solo por Bearer token
@@ -58,12 +57,17 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> {
                     // Health sin token: lo usa el pipeline para verificar el despliegue
                     auth.requestMatchers("/actuator/health", "/actuator/health/**").permitAll();
-                    if (rolesEnabled) {
-                        auth.requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole(ROLE_GESTOR, ROLE_CONSULTA);
-                        auth.requestMatchers("/api/**").hasRole(ROLE_GESTOR);
-                    } else {
-                        auth.requestMatchers("/api/**").authenticated();
-                    }
+                    // /error: Spring redirige aquí los errores de los controladores (400, 500...). Si se bloquea,
+                    // el cliente ve un 403 vacío en vez del error real.
+                    auth.requestMatchers("/error").permitAll();
+                    // Rol DESCARGA: únicamente los endpoints de descarga de tickets.
+                    auth.requestMatchers(HttpMethod.GET,
+                            "/api/tickets/*/download",
+                            "/api/tickets/user/*/download",
+                            "/api/tickets/event/*/download").hasRole(ROLE_DESCARGA);
+                    // Rol GESTOR: el resto de los endpoints (generar, subir, consultar, modificar, eliminar,
+                    // estadísticas y colas).
+                    auth.requestMatchers("/api/**").hasRole(ROLE_GESTOR);
                     auth.anyRequest().denyAll();
                 })
                 .oauth2ResourceServer(oauth -> oauth
@@ -116,7 +120,7 @@ public class SecurityConfig {
     /** Convierte los claims de rol del token (por ejemplo "roles" o "extension_consultaRole") en autoridades ROLE_*. */
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter(
-            @Value("${app.security.role-claims:roles,extension_consultaRole}") String roleClaims) {
+            @Value("${app.security.role-claims:roles}") String roleClaims) {
         List<String> claimNames = Arrays.stream(roleClaims.split(","))
                 .map(String::trim).filter(s -> !s.isEmpty()).toList();
 

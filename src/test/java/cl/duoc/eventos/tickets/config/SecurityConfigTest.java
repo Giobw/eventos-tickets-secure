@@ -27,30 +27,29 @@ class SecurityConfigTest {
     @Test
     void convierteElClaimRolesEnAutoridades() {
         JwtAuthenticationConverter converter =
-                config.jwtAuthenticationConverter("roles,extension_consultaRole");
+                config.jwtAuthenticationConverter("roles");
 
-        var auth = converter.convert(jwtWithClaim("roles", List.of("gestor", "consulta")));
+        var auth = converter.convert(jwtWithClaim("roles", List.of("GESTOR", "DESCARGA")));
 
         assertEquals(2, auth.getAuthorities().size());
         assertTrue(auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_GESTOR")));
-        assertTrue(auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_CONSULTA")));
+        assertTrue(auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_DESCARGA")));
     }
 
     @Test
-    void aceptaElClaimPersonalizadoDeB2CComoTexto() {
-        JwtAuthenticationConverter converter =
-                config.jwtAuthenticationConverter("roles,extension_consultaRole");
+    void aceptaElClaimDeRolComoTexto() {
+        JwtAuthenticationConverter converter = config.jwtAuthenticationConverter("roles");
 
-        var auth = converter.convert(jwtWithClaim("extension_consultaRole", "consulta"));
+        var auth = converter.convert(jwtWithClaim("roles", "descarga"));
 
         assertEquals(1, auth.getAuthorities().size());
-        assertTrue(auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_CONSULTA")));
+        assertTrue(auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_DESCARGA")));
     }
 
     @Test
     void sinClaimDeRolNoOtorgaAutoridades() {
         JwtAuthenticationConverter converter =
-                config.jwtAuthenticationConverter("roles,extension_consultaRole");
+                config.jwtAuthenticationConverter("roles");
 
         var auth = converter.convert(jwtWithClaim("sub", "alguien"));
 

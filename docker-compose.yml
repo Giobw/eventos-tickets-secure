@@ -1,0 +1,46 @@
+# Desarrollo local: RabbitMQ (cola 1 y cola 2) + microservicio.
+# Uso:  docker compose up -d --build     Panel de RabbitMQ: http://localhost:15672
+# Variables (JWT_ISSUER, JWT_AUDIENCE, S3_BUCKET, DB_URL...) se leen de un archivo .env que NO se sube a Git.
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-tickets}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-cambiar-esta-clave}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  tickets-service:
+    build: .
+    container_name: tickets-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-tickets}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-cambiar-esta-clave}
+      JWT_ISSUER: ${JWT_ISSUER:-}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-}
+      S3_BUCKET: ${S3_BUCKET:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      DB_URL: ${DB_URL:-}
+      DB_USER: ${DB_USER:-}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+    volumes:
+      - ./efs:/app/efs
+      - ./data:/app/data
+
+volumes:
+  rabbitmq-data:

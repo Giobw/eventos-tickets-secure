@@ -5,10 +5,19 @@ spring:
   application:
     name: eventos-tickets-secure
   datasource:
-    # Metadatos de tickets (H2 en archivo). En Docker se monta /app/data como volumen.
-    url: jdbc:h2:file:${DB_PATH:./data/ticketsdb}
-    username: sa
-    password:
+    # Base de datos relacional. En la nube: Oracle Cloud (DB_URL=jdbc:oracle:thin:@..., DB_USER, DB_PASSWORD).
+    # Si no se define DB_URL se usa H2 en archivo (solo para desarrollo local y pruebas).
+    url: ${DB_URL:jdbc:h2:file:${DB_PATH:./data/ticketsdb}}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    # Confirmación del broker por cada mensaje: permite detectar el fallo de envío y pasar a la cola 2
+    publisher-confirm-type: simple
+    connection-timeout: 3000
   jpa:
     hibernate:
       ddl-auto: update
@@ -25,11 +34,12 @@ app:
     jwk-set-uri: ${JWT_JWK_SET_URI:}
     issuer: ${JWT_ISSUER:}
     audience: ${JWT_AUDIENCE:}
-    # Claims del token que se interpretan como roles (separados por coma). Ej.: roles (App roles de Entra ID)
-    # o extension_consultaRole (atributo personalizado de Azure AD B2C).
-    # false (por defecto): cualquier token válido accede. true: autorización por rol (gestor / consulta).
-    roles-enabled: ${JWT_ROLES_ENABLED:false}
-    role-claims: ${JWT_ROLE_CLAIMS:roles,extension_consultaRole}
+    # Claim del token con los roles (App roles de Azure AD): GESTOR y DESCARGA.
+    role-claims: ${JWT_ROLE_CLAIMS:roles}
+  queue:
+    confirm-timeout-ms: ${QUEUE_CONFIRM_TIMEOUT_MS:5000}
+    # Permite la cabecera X-Simulate-Queue-Failure: true para demostrar el paso a la cola 2
+    allow-failure-simulation: ${QUEUE_ALLOW_FAILURE_SIMULATION:true}
   storage:
     # Carpeta donde se monta el EFS dentro del contenedor (-v /mnt/efs:/app/efs)
     efs-path: ${EFS_PATH:./efs}
@@ -44,3 +54,6 @@ management:
     web:
       exposure:
         include: health,info
+  health:
+    rabbit:
+      enabled: false  # el health del pipeline no debe depender de RabbitMQ

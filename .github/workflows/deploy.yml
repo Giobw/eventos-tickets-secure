@@ -74,12 +74,16 @@ jobs:
           JWT_ISSUER: ${{ secrets.JWT_ISSUER }}
           JWT_AUDIENCE: ${{ secrets.JWT_AUDIENCE }}
           JWT_ROLE_CLAIMS: ${{ secrets.JWT_ROLE_CLAIMS }}
-          JWT_ROLES_ENABLED: ${{ secrets.JWT_ROLES_ENABLED }}
+          DB_URL: ${{ secrets.DB_URL }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          RABBITMQ_USER: ${{ secrets.RABBITMQ_USER }}
+          RABBITMQ_PASSWORD: ${{ secrets.RABBITMQ_PASSWORD }}
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
-          envs: DOCKERHUB_USERNAME,S3_BUCKET,AWS_REGION,AWS_ACCESS_KEY_ID,AWS_SECRET_ACCESS_KEY,AWS_SESSION_TOKEN,JWT_JWK_SET_URI,JWT_ISSUER,JWT_AUDIENCE,JWT_ROLE_CLAIMS,JWT_ROLES_ENABLED
+          envs: DOCKERHUB_USERNAME,S3_BUCKET,AWS_REGION,AWS_ACCESS_KEY_ID,AWS_SECRET_ACCESS_KEY,AWS_SESSION_TOKEN,JWT_JWK_SET_URI,JWT_ISSUER,JWT_AUDIENCE,JWT_ROLE_CLAIMS,DB_URL,DB_USER,DB_PASSWORD,RABBITMQ_USER,RABBITMQ_PASSWORD
           script: |
             set -e
             IMAGE="$DOCKERHUB_USERNAME/eventos-tickets-secure:latest"
@@ -95,12 +99,29 @@ jobs:
               AWS_ENV="-e AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN=$AWS_SESSION_TOKEN"
             fi
 
+            # Red Docker compartida y contenedor de RabbitMQ (cola 1 y cola 2 se declaran solas al arrancar la app)
+            docker network create tickets-net 2>/dev/null || true
+            if ! docker ps -a --format '{{.Names}}' | grep -qx rabbitmq; then
+              docker run -d --name rabbitmq --restart unless-stopped --network tickets-net \
+                -p 5672:5672 -p 15672:15672 \
+                -v rabbitmq-data:/var/lib/rabbitmq \
+                -e RABBITMQ_DEFAULT_USER="$RABBITMQ_USER" \
+                -e RABBITMQ_DEFAULT_PASS="$RABBITMQ_PASSWORD" \
+                rabbitmq:3-management
+            else
+              docker start rabbitmq >/dev/null 2>&1 || true
+            fi
+            for i in $(seq 1 24); do
+              docker exec rabbitmq rabbitmq-diagnostics -q ping >/dev/null 2>&1 && break
+              sleep 5
+            done
+
             docker pull "$IMAGE"
             docker stop tickets-service 2>/dev/null || true
             docker rm tickets-service 2>/dev/null || true
 
             docker run -d --name tickets-service --restart unless-stopped \
-              -p 8080:8080 \
+              --network tickets-net -p 8080:8080 \
               -v /mnt/efs:/app/efs \
               -v "$HOME/tickets-data":/app/data \
               -e S3_BUCKET="$S3_BUCKET" \
@@ -108,8 +129,13 @@ jobs:
               -e JWT_JWK_SET_URI="$JWT_JWK_SET_URI" \
               -e JWT_ISSUER="$JWT_ISSUER" \
               -e JWT_AUDIENCE="$JWT_AUDIENCE" \
-              -e JWT_ROLE_CLAIMS="${JWT_ROLE_CLAIMS:-roles,extension_consultaRole}" \
-              -e JWT_ROLES_ENABLED="${JWT_ROLES_ENABLED:-false}" \
+              -e JWT_ROLE_CLAIMS="${JWT_ROLE_CLAIMS:-roles}" \
+              -e DB_URL="$DB_URL" \
+              -e DB_USER="$DB_USER" \
+              -e DB_PASSWORD="$DB_PASSWORD" \
+              -e RABBITMQ_HOST=rabbitmq \
+              -e RABBITMQ_USER="$RABBITMQ_USER" \
+              -e RABBITMQ_PASSWORD="$RABBITMQ_PASSWORD" \
               $AWS_ENV \
               "$IMAGE"
 

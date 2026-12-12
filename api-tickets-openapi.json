@@ -1,0 +1,308 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "api-tickets",
+    "description": "Endpoints del backend de tickets registrados en el API Gateway",
+    "version": "1.0"
+  },
+  "paths": {
+    "/api/tickets": {
+      "post": {
+        "responses": {
+          "default": {
+            "description": "Respuesta del backend"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "POST",
+          "uri": "http://54.161.112.99:8080/api/tickets",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        }
+      },
+      "get": {
+        "responses": {
+          "default": {
+            "description": "Respuesta del backend"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8080/api/tickets",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        }
+      }
+    },
+    "/api/tickets/{id}": {
+      "get": {
+        "responses": {
+          "default": {
+            "description": "Respuesta del backend"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8080/api/tickets/{id}",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "put": {
+        "responses": {
+          "default": {
+            "description": "Respuesta del backend"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "PUT",
+          "uri": "http://54.161.112.99:8080/api/tickets/{id}",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "responses": {
+          "default": {
+            "description": "Respuesta del backend"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "DELETE",
+          "uri": "http://54.161.112.99:8080/api/tickets/{id}",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/tickets/{id}/upload": {
+      "post": {
+        "responses": {
+          "default": {
+            "description": "Respuesta del backend"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "POST",
+          "uri": "http://54.161.112.99:8080/api/tickets/{id}/upload",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/tickets/{id}/download": {
+      "get": {
+        "responses": {
+          "default": {
+            "description": "Respuesta del backend"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8080/api/tickets/{id}/download",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/tickets/user/{userId}/download": {
+      "get": {
+        "responses": {
+          "default": {
+            "description": "Respuesta del backend"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8080/api/tickets/user/{userId}/download",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/tickets/event/{eventId}/download": {
+      "get": {
+        "responses": {
+          "default": {
+            "description": "Respuesta del backend"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8080/api/tickets/event/{eventId}/download",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/events/{eventId}/stats": {
+      "get": {
+        "responses": {
+          "default": {
+            "description": "Respuesta del backend"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8080/api/events/{eventId}/stats",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/queue/consume": {
+      "post": {
+        "responses": {
+          "default": {
+            "description": "Respuesta del backend"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "POST",
+          "uri": "http://54.161.112.99:8080/api/queue/consume",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        }
+      }
+    },
+    "/api/queue/status": {
+      "get": {
+        "responses": {
+          "default": {
+            "description": "Respuesta del backend"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8080/api/queue/status",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        }
+      }
+    },
+    "/api/queue/errors": {
+      "get": {
+        "responses": {
+          "default": {
+            "description": "Respuesta del backend"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8080/api/queue/errors",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        }
+      }
+    },
+    "/api/queue/saved": {
+      "get": {
+        "responses": {
+          "default": {
+            "description": "Respuesta del backend"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8080/api/queue/saved",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        }
+      }
+    }
+  }
+}

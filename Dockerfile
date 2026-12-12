@@ -12,7 +12,7 @@ WORKDIR /app
 COPY --from=build /workspace/target/app.jar app.jar
 
 # /app/efs  -> punto de montaje del EFS (docker run -v /mnt/efs:/app/efs)
-# /app/data -> base de datos H2 con los metadatos de los tickets
+# /app/data -> datos locales (H2 solo si no se define DB_URL de Oracle)
 RUN mkdir -p /app/efs /app/data
 ENV EFS_PATH=/app/efs \
     DB_PATH=/app/data/ticketsdb

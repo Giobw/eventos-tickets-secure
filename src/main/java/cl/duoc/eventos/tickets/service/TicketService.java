@@ -5,6 +5,8 @@ import cl.duoc.eventos.tickets.dto.TicketRequest;
 import cl.duoc.eventos.tickets.dto.TicketUpdateRequest;
 import cl.duoc.eventos.tickets.exception.NotFoundException;
 import cl.duoc.eventos.tickets.exception.StorageException;
+import cl.duoc.eventos.tickets.messaging.TicketEvent;
+import cl.duoc.eventos.tickets.messaging.TicketEventPublisher;
 import cl.duoc.eventos.tickets.model.Ticket;
 import cl.duoc.eventos.tickets.model.TicketStatus;
 import cl.duoc.eventos.tickets.repository.TicketRepository;
@@ -43,17 +45,20 @@ public class TicketService {
     private final EfsStorageService efs;
     private final S3StorageService s3;
     private final TicketPdfGenerator pdfGenerator;
+    private final TicketEventPublisher publisher;
     private final boolean autoUpload;
 
     public TicketService(TicketRepository repository,
                          EfsStorageService efs,
                          S3StorageService s3,
                          TicketPdfGenerator pdfGenerator,
+                         TicketEventPublisher publisher,
                          @Value("${app.s3.auto-upload}") boolean autoUpload) {
         this.repository = repository;
         this.efs = efs;
         this.s3 = s3;
         this.pdfGenerator = pdfGenerator;
+        this.publisher = publisher;
         this.autoUpload = autoUpload;
     }
 
@@ -88,7 +93,9 @@ public class TicketService {
                 log.warn("Subida automática a S3 falló para el ticket {}: {}", t.getId(), e.getMessage());
             }
         }
-        return repository.save(t);
+        t = repository.save(t);
+        publisher.publishAfterCommit(TicketEvent.of(TicketEvent.CREATED, t));
+        return t;
     }
 
     // ------------------------------------------------------------------ Subir
@@ -201,7 +208,9 @@ public class TicketService {
                 log.warn("No se pudo subir a S3 el ticket {} tras modificarlo: {}", id, e.getMessage());
             }
         }
-        return repository.save(t);
+        t = repository.save(t);
+        publisher.publishAfterCommit(TicketEvent.of(TicketEvent.UPDATED, t));
+        return t;
     }
 
     // ------------------------------------------------------------------ Eliminar
@@ -214,6 +223,7 @@ public class TicketService {
         }
         efs.delete(t.getEfsPath());
         repository.delete(t);
+        publisher.publishAfterCommit(TicketEvent.of(TicketEvent.DELETED, t));
     }
 
     // ------------------------------------------------------------------ Estadísticas

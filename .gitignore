@@ -5,3 +5,5 @@ efs/
 .vscode/
 *.iml
 *.log
+.env
+efs/
